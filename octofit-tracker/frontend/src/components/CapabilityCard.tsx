@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props = {
   title: string;
   description: string;
-  path: string;
+  load: () => Promise<ResponseData>;
   dataKey: string;
   emptyText: string;
 };
@@ -20,7 +19,7 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-export function CapabilityCard({ title, description, path, dataKey, emptyText }: Props) {
+export function CapabilityCard({ title, description, load, dataKey, emptyText }: Props) {
   const [items, setItems] = useState<unknown[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -29,7 +28,7 @@ export function CapabilityCard({ title, description, path, dataKey, emptyText }:
     setItems(null);
     setError(false);
 
-    getJson<ResponseData>(path)
+    load()
       .then((data) => {
         if (active) setItems(Array.isArray(data[dataKey]) ? data[dataKey] : []);
       })
@@ -40,7 +39,7 @@ export function CapabilityCard({ title, description, path, dataKey, emptyText }:
     return () => {
       active = false;
     };
-  }, [path, dataKey]);
+  }, [load, dataKey]);
 
   return (
     <section className="card h-100">
